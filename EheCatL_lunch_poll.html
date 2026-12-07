@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EheCatL · Lunch choice</title>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EheCatL · Lunch</title>
 <style>
 :root{color-scheme:dark;font-family:"Helvetica Neue","Segoe UI Variable","Segoe UI",Arial,sans-serif;font-weight:300;
   --bg:#101719;--panel:#182225;--panel2:#202f32;--line:#2e4043;--line2:#435b5e;--text:#dce5e5;--strong:#f0f5f4;
@@ -10,6 +10,7 @@
 body{margin:0;background:var(--bg);padding-bottom:110px}
 main{max-width:1080px;margin:48px auto;padding:0 24px}
 header{border-top:6px solid #79b9f2;background:var(--panel);padding:36px 40px;border-radius:5px 5px 0 0}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .eyebrow{color:#91c7fa;font-size:12px;letter-spacing:.16em;font-weight:500;text-transform:uppercase}
 h1{font-size:clamp(27px,4vw,40px);font-weight:300;letter-spacing:-.035em;margin:14px 0;color:var(--strong)}
 header p{color:var(--muted);line-height:1.6;margin:0}
@@ -25,6 +26,14 @@ button{cursor:pointer}
 .banner{background:#3a3220;color:#f1dfae;padding:12px 40px;font-size:13px;line-height:1.5}
 .banner[hidden]{display:none}
 
+/* language switch */
+.lang{display:inline-flex;align-items:center;gap:2px;background:#101a1c;border:1px solid var(--line2);border-radius:999px;padding:3px}
+.lang .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 8px 0 10px}
+.lang button{background:none;border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500;color:#cfdcdc;display:inline-flex;align-items:center;gap:6px}
+.lang button:hover{background:#1f2c2f}
+.lang button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.lang button small{font-size:11px;font-weight:400;opacity:.8}
+
 /* chips */
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{background:#182528;border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:400;color:#e0ece9;white-space:nowrap}
@@ -35,19 +44,20 @@ button{cursor:pointer}
 .chips.small .chip{padding:7px 13px;font-size:13px}
 
 /* dishes */
-.filters{position:sticky;top:0;z-index:5;background:var(--panel);padding:12px 0;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.filters{position:sticky;top:0;z-index:5;background:var(--panel);padding:12px 0;margin:0 0 6px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px}
+.filters .chips{flex:1;min-width:0}
 .cat{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--muted);margin:26px 0 4px}
 .catnote{font-size:12px;color:var(--muted);margin:0 0 10px}
 .dishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dish{border:1px solid var(--line);border-radius:8px;background:#162023}
 .dish>button{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 16px;border-radius:8px}
 .dish>button:hover{background:#1d2a2e}
-.dish .nl{display:block;font-size:15px;font-weight:400;color:#e4ecf8;line-height:1.35}
-.dish .en{display:block;font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+.dish .name{display:block;font-size:15px;font-weight:400;color:#e4ecf8;line-height:1.35}
+.dish .desc{display:block;font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
 .tag{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:middle;background:#1f3a2a;color:var(--ok)}
 .dish.sel{border-color:var(--accent);background:var(--accent-soft);grid-column:1/-1}
 .dish.sel>button:hover{background:none}
-.dish.sel .nl::before{content:"✓ ";color:var(--accent)}
+.dish.sel .name::before{content:"✓ ";color:var(--accent)}
 .opts{padding:2px 16px 16px;display:grid;gap:14px}
 .opts .lab{font-size:12px;font-weight:500;color:#d2deed;margin-bottom:8px}
 .opts .lab em{font-style:normal;color:var(--warn);font-weight:400;margin-left:6px}
@@ -83,163 +93,349 @@ footer{padding:18px 0;color:var(--muted);font-size:12px;line-height:1.6}
   main{margin:16px auto;padding:0 12px}
   header,section{padding:24px}.banner{padding:12px 24px}
   .dishes,.tally{grid-template-columns:1fr}
-  .filters{overflow-x:auto}.filters .chips{flex-wrap:nowrap}
+  .filters{flex-direction:column;align-items:stretch;gap:10px}
+  .filters .chips{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .filters .lang{align-self:flex-end}
+  .lang .lab{display:none}.lang button small{display:none}
   .bar .in{padding:12px}.send{padding:13px 16px}
 }
 </style></head>
 <body>
 <main>
 <header>
-  <div class="eyebrow">EheCatL / Lunch choice</div>
-  <h1>What would you like for lunch?</h1>
-  <p>First Steering Committee meeting · Friday 11 December 2026 · Lunch 12:30–14:00<br>Brasserie Van de Weyer, Martelarenplein 11, 3000 Leuven</p>
-  <p>Please pick your dish now. We send the list to the restaurant in advance so the food is ready when we arrive. · <a href="EheCatL_agenda_2026-12-11_1000.html">Back to the agenda</a></p>
+  <div class="toprow">
+    <div class="eyebrow" data-t="eyebrow"></div>
+    <div class="lang" data-lang role="group"></div>
+  </div>
+  <h1 data-t="title"></h1>
+  <p><span data-t="meta"></span><br>Brasserie Van de Weyer, Martelarenplein 11, 3000 Leuven</p>
+  <p><span data-t="intro"></span> · <a href="EheCatL_agenda_2026-12-11_1000.html" data-t="back"></a></p>
 </header>
 <div class="banner" id="banner" hidden></div>
 
 <section>
-  <h2><span class="step">STEP 1</span>Who are you?</h2>
-  <p class="hint">A green tick means a choice is already saved for that name. You can pick again to change it.</p>
+  <h2><span class="step" data-t="step1"></span><span data-t="who"></span></h2>
+  <p class="hint" data-t="hint1"></p>
   <div class="chips" id="names"></div>
 </section>
 
 <section>
-  <h2><span class="step">STEP 2</span>Pick your dish</h2>
-  <p class="hint">Click a dish, answer the few questions that appear, then press <b>Send my choice</b> at the bottom.</p>
-  <div class="filters"><div class="chips small" id="filters"></div></div>
+  <h2><span class="step" data-t="step2"></span><span data-t="pick"></span></h2>
+  <p class="hint" data-t="hint2" data-html></p>
+  <div class="filters"><div class="chips small" id="filters"></div><div class="lang" data-lang role="group"></div></div>
   <div id="menu"></div>
 </section>
 
 <section>
   <div class="rowhead">
-    <div><h2>Choices so far</h2><p class="hint" id="count" style="margin:0"></p></div>
-    <div style="display:flex;gap:10px"><button class="btn" id="refresh">Refresh</button><button class="btn" id="csv">Download CSV</button></div>
+    <div><h2 data-t="sofar"></h2><p class="hint" id="count" style="margin:0"></p></div>
+    <div style="display:flex;gap:10px"><button class="btn" id="refresh" data-t="refresh"></button><button class="btn" id="csv" data-t="csv"></button></div>
   </div>
-  <div class="tablewrap"><table><thead><tr><th>Name</th><th>Dish</th><th>Options</th><th>Note</th></tr></thead><tbody id="orders"></tbody></table></div>
-  <h3>Totals for the kitchen</h3>
+  <div class="tablewrap"><table><thead><tr><th data-t="thName"></th><th data-t="thDish"></th><th data-t="thOpts"></th><th data-t="thNote"></th></tr></thead><tbody id="orders"></tbody></table></div>
+  <h3 data-t="totals"></h3>
   <ul class="tally" id="tally"></ul>
 </section>
-<footer>Dish names are as printed on the restaurant menu; the English descriptions are a courtesy translation. Starters, desserts and drinks are ordered at the table.</footer>
+<footer data-t="footer"></footer>
 </main>
 
 <div class="bar"><div class="in">
   <div class="sum" id="sum" aria-live="polite"></div>
-  <button class="send" id="send" disabled>Send my choice</button>
+  <button class="send" id="send" disabled></button>
 </div></div>
 
 <script>
 /* ───────────── SETTINGS ───────────── */
-// Paste the Google Apps Script "Web app URL" between the quotes (see apps_script_Code.gs).
-// While it is empty the page runs in preview mode: choices stay in this browser only.
+// Google Apps Script "Web app URL". While empty, the page runs in preview mode (choices stay in this browser).
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbyFJPrefRRsRKTyhuth15Y8qpEG5_U-mp1Z5iQU-SNWHlrPw9Pr4OQ5lgNQqgH0XDP5Bg/exec";
 
 const NAMES = ["Abdelaziz","Dirk","Hana","Jean-Christophe","Jean-Philippe","Jonathan","Joost","Nicolas","Ramzi","Sacha","Simone","Wim","Zina"];
 
+/* ───────────── TEXT (nl = original, en/fr = translations) ───────────── */
+const LANGS = [{code:"nl",name:"Nederlands"},{code:"en",name:"English"},{code:"fr",name:"Français"}];
+const UI = {
+ nl:{langLab:"Taal", eyebrow:"EheCatL / Lunchkeuze", title:"Wat wil je eten als lunch?",
+  meta:"Eerste vergadering van het Stuurcomité · vrijdag 11 december 2026 · Lunch 12:30–14:00",
+  intro:"Kies nu je gerecht. We sturen de lijst vooraf door naar het restaurant, zodat het eten klaar is wanneer we aankomen.",
+  back:"Terug naar de agenda", step1:"STAP 1", who:"Wie ben je?",
+  hint1:"Een groen vinkje betekent dat er al een keuze voor die naam is opgeslagen. Je kunt opnieuw kiezen om ze te wijzigen.",
+  step2:"STAP 2", pick:"Kies je gerecht",
+  hint2:"Klik op een gerecht, beantwoord de vragen die verschijnen en druk onderaan op <b>Verstuur mijn keuze</b>.",
+  all:"Alles", veg:"Vegetarisch", choose:"kies a.u.b.", noteLab:"Opmerking voor de keuken (optioneel)",
+  notePh:"bv. allergie, zonder spek, glutenvrij…", send:"Verstuur mijn keuze", update:"Wijzig mijn keuze", sending:"Bezig met versturen…",
+  s1:"Stap 1: kies je naam.", nowPick:" — kies nu een gerecht.", still:"Nog te kiezen: ",
+  thanks:(n,d)=>`Bedankt, ${n} — je keuze is opgeslagen: ${d}.`,
+  err:"Je keuze kon niet worden opgeslagen. Controleer je verbinding en probeer opnieuw.",
+  sofar:"Keuzes tot nu toe", count:(n,t)=>`${n} van de ${t} deelnemers hebben gekozen.`, refresh:"Vernieuwen", csv:"CSV downloaden",
+  thName:"Naam", thDish:"Gerecht", thOpts:"Opties", thNote:"Opmerking", notYet:"nog niet gekozen",
+  totals:"Totalen voor de keuken", none:"Nog geen keuzes.",
+  footer:"Gerechten en beschrijvingen zoals op de menukaart van Brasserie Van de Weyer. Voorgerechten, desserts en dranken worden aan tafel besteld.",
+  preview:"Voorbeeldmodus: deze pagina is nog niet verbonden met de gedeelde lijst; keuzes worden alleen in deze browser bewaard.",
+  loadErr:"De gedeelde lijst kon niet worden geladen. Je kunt je keuze toch proberen te versturen; druk op Vernieuwen om opnieuw te proberen."},
+ en:{langLab:"Language", eyebrow:"EheCatL / Lunch choice", title:"What would you like for lunch?",
+  meta:"First Steering Committee meeting · Friday 11 December 2026 · Lunch 12:30–14:00",
+  intro:"Please pick your dish now. We send the list to the restaurant in advance so the food is ready when we arrive.",
+  back:"Back to the agenda", step1:"STEP 1", who:"Who are you?",
+  hint1:"A green tick means a choice is already saved for that name. You can pick again to change it.",
+  step2:"STEP 2", pick:"Pick your dish",
+  hint2:"Click a dish, answer the few questions that appear, then press <b>Send my choice</b> at the bottom.",
+  all:"All", veg:"Vegetarian", choose:"please choose", noteLab:"Note for the kitchen (optional)",
+  notePh:"e.g. allergy, no bacon, gluten-free…", send:"Send my choice", update:"Update my choice", sending:"Sending…",
+  s1:"Step 1: choose your name.", nowPick:" — now pick a dish.", still:"Still to choose: ",
+  thanks:(n,d)=>`Thank you, ${n} — your choice is saved: ${d}.`,
+  err:"Could not save your choice. Please check your connection and try again.",
+  sofar:"Choices so far", count:(n,t)=>`${n} of ${t} participants have chosen.`, refresh:"Refresh", csv:"Download CSV",
+  thName:"Name", thDish:"Dish", thOpts:"Options", thNote:"Note", notYet:"not chosen yet",
+  totals:"Totals for the kitchen", none:"No choices yet.",
+  footer:"Dish names are as printed on the Brasserie Van de Weyer menu; the English descriptions are a courtesy translation of the Dutch original. Starters, desserts and drinks are ordered at the table.",
+  preview:"Preview mode: this page is not yet connected to the shared list, so choices are stored only in this browser.",
+  loadErr:"The shared list could not be loaded. You can still try to send your choice; press Refresh to retry."},
+ fr:{langLab:"Langue", eyebrow:"EheCatL / Choix du déjeuner", title:"Que souhaitez-vous pour le déjeuner ?",
+  meta:"Première réunion du comité de pilotage · vendredi 11 décembre 2026 · Déjeuner 12h30–14h00",
+  intro:"Choisissez votre plat dès maintenant. Nous transmettons la liste au restaurant à l’avance, afin que les plats soient prêts à notre arrivée.",
+  back:"Retour à l’ordre du jour", step1:"ÉTAPE 1", who:"Qui êtes-vous ?",
+  hint1:"Une coche verte signifie qu’un choix est déjà enregistré pour ce nom. Vous pouvez choisir à nouveau pour le modifier.",
+  step2:"ÉTAPE 2", pick:"Choisissez votre plat",
+  hint2:"Cliquez sur un plat, répondez aux quelques questions qui apparaissent, puis appuyez sur <b>Envoyer mon choix</b> en bas de la page.",
+  all:"Tout", veg:"Végétarien", choose:"à choisir", noteLab:"Remarque pour la cuisine (facultatif)",
+  notePh:"p. ex. allergie, sans lardons, sans gluten…", send:"Envoyer mon choix", update:"Modifier mon choix", sending:"Envoi…",
+  s1:"Étape 1 : choisissez votre nom.", nowPick:" — choisissez maintenant un plat.", still:"Encore à choisir : ",
+  thanks:(n,d)=>`Merci, ${n} — votre choix est enregistré : ${d}.`,
+  err:"Votre choix n’a pas pu être enregistré. Vérifiez votre connexion et réessayez.",
+  sofar:"Choix enregistrés", count:(n,t)=>`${n} participants sur ${t} ont choisi.`, refresh:"Actualiser", csv:"Télécharger le CSV",
+  thName:"Nom", thDish:"Plat", thOpts:"Options", thNote:"Remarque", notYet:"pas encore choisi",
+  totals:"Totaux pour la cuisine", none:"Aucun choix pour l’instant.",
+  footer:"Noms des plats tels qu’ils figurent sur la carte de la Brasserie Van de Weyer ; les descriptions en français sont une traduction indicative de l’original néerlandais. Entrées, desserts et boissons se commandent à table.",
+  preview:"Mode aperçu : cette page n’est pas encore reliée à la liste partagée ; les choix ne sont enregistrés que dans ce navigateur.",
+  loadErr:"La liste partagée n’a pas pu être chargée. Vous pouvez tout de même envoyer votre choix ; appuyez sur Actualiser pour réessayer."}
+};
+
+// Option groups. The Dutch label/value is what gets stored, so the restaurant list is always in Dutch.
 const GROUPS = {
-  side:   {label:"Side dish", options:["Fries","Croquettes","Jacket potato","Mashed potato","Rice","Pasta"]},
-  sauce:  {label:"Sauce", options:["Béarnaise","Green pepper cream","Mushroom cream","Provençale","Roquefort","Stroganoff","Curry","Mustard","Maison (house)","No sauce"]},
-  cook:   {label:"Cooking", options:["Rare (saignant)","Medium (à point)","Well done (bien cuit)"]},
-  salmon: {label:"Sauce", options:["Tartare","Béarnaise"]},
-  cod:    {label:"Sauce", options:["Dijonnaise","Hollandaise"]},
-  garn:   {label:"Garnish", options:["Warm vegetables","Mixed salad"]},
-  base:   {label:"Base", options:["Linguine","Rice"]}
+  side:  {label:{nl:"Bijgerecht",en:"Side dish",fr:"Accompagnement"}, options:[
+    {nl:"Frieten",en:"Fries",fr:"Frites"},{nl:"Kroketten",en:"Croquettes",fr:"Croquettes"},
+    {nl:"Aardappel in de schil",en:"Jacket potato",fr:"Pomme de terre en robe des champs"},
+    {nl:"Puree",en:"Mashed potato",fr:"Purée"},{nl:"Rijst",en:"Rice",fr:"Riz"},{nl:"Pasta",en:"Pasta",fr:"Pâtes"}]},
+  sauce: {label:{nl:"Saus",en:"Sauce",fr:"Sauce"}, options:[
+    {nl:"Bearnaise",en:"Béarnaise",fr:"Béarnaise"},{nl:"Groene peperroom",en:"Green pepper cream",fr:"Crème au poivre vert"},
+    {nl:"Champignonroom",en:"Mushroom cream",fr:"Crème aux champignons"},{nl:"Provençaalse",en:"Provençale",fr:"Provençale"},
+    {nl:"Roquefort",en:"Roquefort",fr:"Roquefort"},{nl:"Stroganoff",en:"Stroganoff",fr:"Stroganoff"},
+    {nl:"Curry",en:"Curry",fr:"Curry"},{nl:"Mosterd",en:"Mustard",fr:"Moutarde"},
+    {nl:"Maison (huissaus)",en:"Maison (house sauce)",fr:"Maison (sauce maison)"},{nl:"Geen saus",en:"No sauce",fr:"Sans sauce"}]},
+  cook:  {label:{nl:"Bakwijze",en:"Cooking",fr:"Cuisson"}, options:[
+    {nl:"Saignant",en:"Rare",fr:"Saignant"},{nl:"À point",en:"Medium",fr:"À point"},{nl:"Doorbakken",en:"Well done",fr:"Bien cuit"}]},
+  salmon:{label:{nl:"Saus",en:"Sauce",fr:"Sauce"}, options:[
+    {nl:"Tartaarsaus",en:"Tartare sauce",fr:"Sauce tartare"},{nl:"Bearnaise",en:"Béarnaise",fr:"Béarnaise"}]},
+  cod:   {label:{nl:"Saus",en:"Sauce",fr:"Sauce"}, options:[
+    {nl:"Dijonnaise",en:"Dijonnaise",fr:"Dijonnaise"},{nl:"Hollandaise",en:"Hollandaise",fr:"Hollandaise"}]},
+  garn:  {label:{nl:"Garnituur",en:"Garnish",fr:"Garniture"}, options:[
+    {nl:"Warme groenten",en:"Warm vegetables",fr:"Légumes chauds"},{nl:"Gemengde salade",en:"Mixed salad",fr:"Salade mixte"}]},
+  base:  {label:{nl:"Basis",en:"Base",fr:"Base"}, options:[
+    {nl:"Linguine",en:"Linguine",fr:"Linguine"},{nl:"Rijst",en:"Rice",fr:"Riz"}]}
 };
 
 const MENU = [
- {cat:"Salads", note:"Served with bread.", items:[
-  {nl:"Salade vegetarisch", veg:1, en:"Olives, artichoke, sun-dried tomato, grilled aubergine, courgette, baked apple"},
-  {nl:"Salade geitenkaas", en:"Nut salad with grilled goat cheese and fried smoked bacon"},
-  {nl:"Caesar salade kip", en:"Crispy chicken, grilled bacon, pine nuts, honey-mustard dressing"},
-  {nl:"Salade gerookte zalm", en:"Smoked salmon, bacon bits, pine nuts, parmesan shavings, tartare sauce"},
-  {nl:"Salade scampi's en gerookte zalm", en:"Fried scampi and smoked salmon with apple and truffle dressing"},
-  {nl:"Salade Van de Weyer", en:"Fried bacon, scampi, avocado, raspberry dressing"}]},
- {cat:"Meat", note:"Served with a side dish of your choice.", items:[
-  {nl:"Huisbereide koninginnenhapje", en:"Vol-au-vent: creamy chicken ragout in puff pastry, mixed salad", opts:["side"]},
-  {nl:"Huisbereide stoofvlees", en:"Flemish beef stew, mixed salad", opts:["side"]},
-  {nl:"Kipbrochette met ananas", en:"Chicken skewer with grilled pineapple", opts:["side","sauce"]},
-  {nl:"Ierse steak kleinehoofd 280 g", en:"Grilled Irish steak with seasonal garnish", opts:["cook","side","sauce"]},
-  {nl:"Mixed grill", en:"Selection of five grilled meats, salad garnish", opts:["side","sauce"]},
-  {nl:"Lamskoteletjes 350 g", en:"Lamb chops, salad garnish", opts:["cook","side","sauce"]},
-  {nl:"Gegrilde spare-ribs", en:"Grilled spare ribs with fresh herbs", opts:["side"]},
-  {nl:"Gemarineerde spare-ribs", en:"Marinated spare ribs with homemade barbecue sauce", opts:["side"]},
-  {nl:"Steak tartare", en:"Raw minced beef, prepared the chef's way", opts:["side"]},
-  {nl:"Classic burger", en:"Melted Gouda, bacon, house sauce, salad", opts:["side"]},
-  {nl:"Chicken tikka masala", en:"With rice and Indian spices"}]},
- {cat:"Fish", note:"Served with a side dish of your choice.", items:[
-  {nl:"Tongrolletjes op Oostendse wijze", en:"Sole rolls in white wine sauce with grey shrimp", opts:["side"]},
-  {nl:"Gebakken zalmfilet", en:"Pan-fried salmon fillet", opts:["salmon","garn","side"]},
-  {nl:"Kabeljauwhaasje", en:"Cod loin", opts:["cod","garn","side"]},
-  {nl:"Brochette van scampi (8 stuks)", en:"Scampi skewer, tartare sauce, mixed salad", opts:["side"]},
-  {nl:"Gegrilde gamba's (5 stuks)", en:"Grilled king prawns, tartare sauce, mixed salad", opts:["side"]},
-  {nl:"Visschotel op de grill", en:"Five kinds of grilled fish, tartare sauce", opts:["side"]},
-  {nl:"Gratin van vis", en:"Salmon, scampi, sole and white fish gratin in white wine sauce with herbs", opts:["side"]}]},
- {cat:"Pasta", items:[
-  {nl:"Spaghetti bolognaise", en:"Homemade bolognese sauce, grated cheese"},
-  {nl:"Spaghetti carbonara", en:"Bacon, fresh herbs, cream and egg"},
-  {nl:"Tagliatelle gerookte zalm", en:"Smoked salmon in white wine cream sauce with herbs"},
-  {nl:"Tagliatelle scampi", en:"Scampi in white wine and tomato cream sauce with herbs"},
-  {nl:"Huisgemaakte gegratineerde lasagna", en:"Homemade lasagne gratinated with mozzarella"},
-  {nl:"Scampi curry", en:"Scampi in curry sauce with rice"},
-  {nl:"Huisgemaakte spaghetti pesto", veg:1, en:"Fresh pesto, parmesan shavings, pine nuts"},
-  {nl:"Spaghetti groenten", veg:1, en:"Tomato sauce, grilled aubergine, courgette, pepper, parmesan shavings"}]},
- {cat:"Wok", items:[
-  {nl:"Wok kipblokjes", en:"Chicken with linguine and fresh vegetables"},
-  {nl:"Wok scampi's", en:"Scampi with basmati rice and fresh vegetables"},
-  {nl:"Rundswok", en:"Beef with linguine and fresh vegetables"},
-  {nl:"Wok vegetarisch", veg:1, en:"Linguine with seasonal vegetables"},
-  {nl:"Wok “Van de Weyer”", en:"Chicken, scampi, beef, bacon and seasonal vegetables", opts:["base"]}]}
+ {cat:{nl:"Salades",en:"Salads",fr:"Salades"}, note:{nl:"Geserveerd met brood.",en:"Served with bread.",fr:"Servies avec du pain."}, items:[
+  {name:"Salade vegetarisch", veg:1, d:{
+    nl:"Olijven, artisjok, gedroogde tomaat, gegrilde aubergine, courgette en gebakken appeltjes",
+    en:"Olives, artichoke, sun-dried tomato, grilled aubergine, courgette and baked apple",
+    fr:"Olives, artichaut, tomates séchées, aubergine grillée, courgette et pommes poêlées"}},
+  {name:"Salade geitenkaas", d:{
+    nl:"Notenslaatje met gegrilde geitenkaas en gebakken gerookt spek",
+    en:"Nut salad with grilled goat cheese and fried smoked bacon",
+    fr:"Salade aux noix, fromage de chèvre grillé et lard fumé poêlé"}},
+  {name:"Caesar salade kip", d:{
+    nl:"Krokant gebakken kip met gegrild ontbijtspek, pijnboompitten en mosterd-honingsaus",
+    en:"Crispy chicken with grilled bacon, pine nuts and honey-mustard dressing",
+    fr:"Poulet croustillant, bacon grillé, pignons de pin et sauce miel-moutarde"}},
+  {name:"Salade gerookte zalm", d:{
+    nl:"Spekblokjes, pijnboompitten, parmezaanschilfers en tartaarsaus",
+    en:"Smoked salmon with bacon bits, pine nuts, parmesan shavings and tartare sauce",
+    fr:"Saumon fumé, lardons, pignons de pin, copeaux de parmesan et sauce tartare"}},
+  {name:"Salade scampi's en gerookte zalm", d:{
+    nl:"Gebakken scampi's met appel en truffeldressing",
+    en:"Fried scampi and smoked salmon with apple and truffle dressing",
+    fr:"Scampis poêlés et saumon fumé, pomme et vinaigrette à la truffe"}},
+  {name:"Salade Van de Weyer", d:{
+    nl:"Gebakken spek, scampi's, avocado en frambozendressing",
+    en:"Fried bacon, scampi, avocado and raspberry dressing",
+    fr:"Lard poêlé, scampis, avocat et vinaigrette à la framboise"}}]},
+ {cat:{nl:"Vleesgerechten",en:"Meat",fr:"Viandes"}, note:{
+    nl:"Geserveerd met een bijgerecht naar keuze en mayonaise.",en:"Served with a side dish of your choice and mayonnaise.",fr:"Servis avec un accompagnement au choix et de la mayonnaise."}, items:[
+  {name:"Huisbereide koninginnenhapje", opts:["side"], d:{
+    nl:"Met gemengde sla", en:"Vol-au-vent (creamy chicken ragout in puff pastry) with mixed salad",
+    fr:"Vol-au-vent (bouchée à la reine) et salade mixte"}},
+  {name:"Huisbereide stoofvlees", opts:["side"], d:{
+    nl:"Met gemengde sla", en:"Flemish beef stew with mixed salad", fr:"Carbonnade flamande et salade mixte"}},
+  {name:"Kipbrochette met ananas", opts:["side","sauce"], d:{
+    nl:"Gegrilde ananas en saus naar keuze", en:"Chicken skewer with grilled pineapple and sauce of your choice",
+    fr:"Brochette de poulet, ananas grillé et sauce au choix"}},
+  {name:"Ierse steak kleinehoofd 280 g", opts:["cook","side","sauce"], d:{
+    nl:"Gegrild vlees met seizoensgarnituur en saus naar keuze", en:"Grilled Irish steak with seasonal garnish and sauce of your choice",
+    fr:"Steak irlandais grillé, garniture de saison et sauce au choix"}},
+  {name:"Mixed grill", opts:["side","sauce"], d:{
+    nl:"Variatie van 5 vleessoorten met slagarnituur en saus naar keuze", en:"Five kinds of grilled meat with salad garnish and sauce of your choice",
+    fr:"Assortiment de 5 viandes grillées, garniture de salade et sauce au choix"}},
+  {name:"Lamskoteletjes 350 g", opts:["cook","side","sauce"], d:{
+    nl:"Met slagarnituur en saus naar keuze", en:"Lamb chops with salad garnish and sauce of your choice",
+    fr:"Côtelettes d’agneau, garniture de salade et sauce au choix"}},
+  {name:"Gegrilde spare-ribs", opts:["side"], d:{
+    nl:"Met verse tuinkruiden", en:"Grilled spare ribs with fresh herbs", fr:"Travers de porc grillés aux herbes fraîches"}},
+  {name:"Gemarineerde spare-ribs", opts:["side"], d:{
+    nl:"Met huisgemaakte barbecuesaus", en:"Marinated spare ribs with homemade barbecue sauce", fr:"Travers de porc marinés, sauce barbecue maison"}},
+  {name:"Steak tartare", opts:["side"], d:{
+    nl:"Bereiding van de chef", en:"Raw minced beef, prepared the chef’s way", fr:"Steak tartare, préparé par le chef"}},
+  {name:"Classic burger", opts:["side"], d:{
+    nl:"Met gesmolten goudse kaas, ontbijtspek, huisbereide saus en slaatjes", en:"Melted Gouda, bacon, house sauce and salad",
+    fr:"Gouda fondu, bacon, sauce maison et salade"}},
+  {name:"Chicken tikka masala", d:{
+    nl:"Met rijst en Indiase kruiden", en:"With rice and Indian spices", fr:"Avec du riz et des épices indiennes"}}]},
+ {cat:{nl:"Visgerechten",en:"Fish",fr:"Poissons"}, note:{
+    nl:"Geserveerd met een bijgerecht naar keuze en mayonaise.",en:"Served with a side dish of your choice and mayonnaise.",fr:"Servis avec un accompagnement au choix et de la mayonnaise."}, items:[
+  {name:"Tongrolletjes op Oostendse wijze", opts:["side"], d:{
+    nl:"Met wittewijnsaus en grijze garnalen", en:"Sole rolls in white wine sauce with grey shrimp",
+    fr:"Roulades de sole à l’ostendaise, sauce au vin blanc et crevettes grises"}},
+  {name:"Gebakken zalmfilet", opts:["salmon","garn","side"], d:{
+    nl:"Met tartaarsaus of bearnaise en warme groenten of gemengde salade", en:"Pan-fried salmon fillet with tartare or béarnaise, warm vegetables or mixed salad",
+    fr:"Filet de saumon poêlé, sauce tartare ou béarnaise, légumes chauds ou salade mixte"}},
+  {name:"Kabeljauwhaasje", opts:["cod","garn","side"], d:{
+    nl:"Met dijonnaise- of hollandaisesaus en warme groenten of gemengde salade", en:"Cod loin with dijonnaise or hollandaise sauce, warm vegetables or mixed salad",
+    fr:"Dos de cabillaud, sauce dijonnaise ou hollandaise, légumes chauds ou salade mixte"}},
+  {name:"Brochette van scampi (8 stuks)", opts:["side"], d:{
+    nl:"Met tartaarsaus en gemengde salade", en:"Scampi skewer with tartare sauce and mixed salad", fr:"Brochette de scampis, sauce tartare et salade mixte"}},
+  {name:"Gegrilde gamba's (5 stuks)", opts:["side"], d:{
+    nl:"Met tartaarsaus en gemengde salade", en:"Grilled king prawns with tartare sauce and mixed salad", fr:"Gambas grillées, sauce tartare et salade mixte"}},
+  {name:"Visschotel op de grill", opts:["side"], d:{
+    nl:"Variatie van 5 vissoorten met tartaarsaus", en:"Five kinds of grilled fish with tartare sauce", fr:"Assortiment de 5 poissons grillés, sauce tartare"}},
+  {name:"Gratin van vis", opts:["side"], d:{
+    nl:"Zalm, scampi's, tongrolletjes en witte vis met wittewijnsaus en verse tuinkruiden", en:"Salmon, scampi, sole and white fish in white wine sauce with fresh herbs",
+    fr:"Gratin de saumon, scampis, sole et poisson blanc, sauce au vin blanc et herbes fraîches"}}]},
+ {cat:{nl:"Deegwaren",en:"Pasta",fr:"Pâtes"}, items:[
+  {name:"Spaghetti bolognaise", d:{
+    nl:"Met huisgemaakte verse bolognaisesaus en geraspte kaas", en:"Homemade bolognese sauce and grated cheese", fr:"Sauce bolognaise maison et fromage râpé"}},
+  {name:"Spaghetti carbonara", d:{
+    nl:"Met spekblokjes gebakken in olijfolie, verse tuinkruiden, room en ei", en:"Bacon fried in olive oil, fresh herbs, cream and egg",
+    fr:"Lardons poêlés à l’huile d’olive, herbes fraîches, crème et œuf"}},
+  {name:"Tagliatelle gerookte zalm", d:{
+    nl:"Met wittewijnroomsaus en verse tuinkruiden", en:"Smoked salmon in white wine cream sauce with fresh herbs", fr:"Saumon fumé, sauce crème au vin blanc et herbes fraîches"}},
+  {name:"Tagliatelle scampi", d:{
+    nl:"Met roomsaus van witte wijn en tomaat en verse tuinkruiden", en:"Scampi in white wine and tomato cream sauce with fresh herbs",
+    fr:"Scampis, sauce crème au vin blanc et à la tomate, herbes fraîches"}},
+  {name:"Huisgemaakte gegratineerde lasagna", d:{
+    nl:"Met mozzarella", en:"Homemade lasagne gratinated with mozzarella", fr:"Lasagne maison gratinée à la mozzarella"}},
+  {name:"Scampi curry", d:{
+    nl:"Met rijst op exotische wijze", en:"Scampi curry with rice, exotic style", fr:"Curry de scampis à l’exotique, avec du riz"}},
+  {name:"Huisgemaakte spaghetti pesto", veg:1, d:{
+    nl:"Verse pesto, parmezaanschilfers en pijnboompitten", en:"Fresh pesto, parmesan shavings and pine nuts", fr:"Pesto frais, copeaux de parmesan et pignons de pin"}},
+  {name:"Spaghetti groenten", veg:1, d:{
+    nl:"Met tomatensaus, gegrilde aubergine, courgette, paprika en parmezaanschilfers", en:"Tomato sauce, grilled aubergine, courgette, pepper and parmesan shavings",
+    fr:"Sauce tomate, aubergine grillée, courgette, poivron et copeaux de parmesan"}}]},
+ {cat:{nl:"Wokgerechten",en:"Wok",fr:"Wok"}, items:[
+  {name:"Wok kipblokjes", d:{
+    nl:"Linguine en verse groenten", en:"Chicken with linguine and fresh vegetables", fr:"Poulet, linguine et légumes frais"}},
+  {name:"Wok scampi's", d:{
+    nl:"Basmatirijst en verse groenten", en:"Scampi with basmati rice and fresh vegetables", fr:"Scampis, riz basmati et légumes frais"}},
+  {name:"Rundswok", d:{
+    nl:"Linguine en verse groenten", en:"Beef with linguine and fresh vegetables", fr:"Bœuf, linguine et légumes frais"}},
+  {name:"Wok vegetarisch", veg:1, d:{
+    nl:"Linguine en seizoensgroenten", en:"Linguine with seasonal vegetables", fr:"Linguine et légumes de saison"}},
+  {name:"Wok “Van de Weyer”", opts:["base"], d:{
+    nl:"Kip, scampi's, rund, spek en seizoensgroenten, met linguine of rijst", en:"Chicken, scampi, beef, bacon and seasonal vegetables, with linguine or rice",
+    fr:"Poulet, scampis, bœuf, lard et légumes de saison, avec linguine ou riz"}}]}
 ];
 
 /* ───────────── STATE ───────────── */
 const $ = id => document.getElementById(id);
 const el = (tag, props={}, ...kids) => { const e=Object.assign(document.createElement(tag),props); e.append(...kids); return e; };
-const LS = "ehecatl-lunch-preview";
-let who = null, dish = null, picks = {}, note = "", filter = "All", orders = [], busy = false, status = null;
+const LS = "ehecatl-lunch-preview", LSLANG = "ehecatl-lunch-lang";
+let who = null, dish = null, picks = {}, note = "", filter = "all", orders = [], busy = false, status = null, loadFailed = false;
+
+const pickLang = () => {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (UI[q]) return q;
+  try { const s = localStorage.getItem(LSLANG); if (UI[s]) return s; } catch {}
+  return "nl";
+};
+let lang = pickLang();
+const T = () => UI[lang];
 
 const allDishes = MENU.flatMap(c => c.items.map(d => Object.assign(d,{cat:c.cat})));
-const optString = () => (dish?.opts||[]).map(k => `${GROUPS[k].label}: ${picks[k]}`).join("; ");
+// stored (Dutch) option string, e.g. "Bijgerecht: Frieten; Saus: Bearnaise"
+const optString = () => (dish?.opts||[]).map(k => `${GROUPS[k].label.nl}: ${picks[k]}`).join("; ");
 const missing = () => (dish?.opts||[]).filter(k => !picks[k]);
+// show a stored Dutch option string in the current language
+function showOpts(s){
+  if(!s || lang==="nl") return s;
+  return s.split("; ").map(p => {
+    const [l,v] = p.split(": ");
+    for(const g of Object.values(GROUPS)){ if(g.label.nl!==l) continue; const o=g.options.find(o=>o.nl===v); if(o) return `${g.label[lang]}: ${o[lang]}`; }
+    return p;
+  }).join("; ");
+}
 
 /* ───────────── RENDER ───────────── */
+function renderStatic(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(n => { const v = T()[n.dataset.t]; if("html" in n.dataset) n.innerHTML = v; else n.textContent = v; });
+  document.querySelectorAll("[data-lang]").forEach(box => {
+    box.setAttribute("aria-label", T().langLab);
+    box.replaceChildren(el("span",{className:"lab"},T().langLab), ...LANGS.map(L => {
+      const b = el("button",{type:"button",lang:L.code,title:L.name}, L.code.toUpperCase(), el("small",{},L.name));
+      b.setAttribute("aria-pressed", L.code===lang);
+      b.onclick = () => setLang(L.code);
+      return b;
+    }));
+  });
+  if(!ENDPOINT){ $("banner").hidden=false; $("banner").textContent=T().preview; }
+  else if(loadFailed){ $("banner").hidden=false; $("banner").textContent=T().loadErr; }
+  else $("banner").hidden=true;
+  const inp = document.querySelector(".opts input"); if(inp) inp.placeholder = T().notePh;
+}
+function setLang(l){
+  lang = l; try{ localStorage.setItem(LSLANG,l); }catch{}
+  if(status?.ok) status = {ok:true, text:T().thanks(who, dish?.name||"")};
+  else if(status) status = {ok:false, text:T().err};
+  renderStatic(); render();
+}
 function renderNames(){
   const done = new Set(orders.map(o=>o.name));
   $("names").replaceChildren(...NAMES.map(n => {
     const b = el("button",{className:"chip",type:"button"}, n);
     b.setAttribute("aria-pressed", n===who);
-    if(done.has(n)) b.append(el("span",{className:"tick",title:"Choice saved"},"✓"));
+    if(done.has(n)) b.append(el("span",{className:"tick",title:"✓"},"✓"));
     b.onclick = () => { who = n; status=null; prefill(); render(); };
     return b;
   }));
 }
 function prefill(){
   const o = orders.find(o=>o.name===who); if(!o) return;
-  const d = allDishes.find(d=>d.nl===o.dish); if(!d) return;
+  const d = allDishes.find(d=>d.name===o.dish); if(!d) return;
   dish = d; picks = {}; note = o.note||"";
-  (o.options||"").split("; ").forEach(p => { const [l,v]=p.split(": "); const k=(d.opts||[]).find(k=>GROUPS[k].label===l && !picks[k]); if(k&&GROUPS[k].options.includes(v)) picks[k]=v; });
+  (o.options||"").split("; ").forEach(p => { const [l,v]=p.split(": "); const k=(d.opts||[]).find(k=>GROUPS[k].label.nl===l && !picks[k]); if(k&&GROUPS[k].options.some(x=>x.nl===v)) picks[k]=v; });
 }
 function renderFilters(){
-  $("filters").replaceChildren(...["All",...MENU.map(c=>c.cat),"Vegetarian"].map(f => {
-    const b = el("button",{className:"chip",type:"button"}, f);
-    b.setAttribute("aria-pressed", f===filter);
-    b.onclick = () => { filter=f; renderFilters(); renderMenu(); };
+  const fs = [{k:"all",t:T().all}, ...MENU.map(c=>({k:c.cat.nl,t:c.cat[lang]})), {k:"veg",t:T().veg}];
+  $("filters").replaceChildren(...fs.map(f => {
+    const b = el("button",{className:"chip",type:"button"}, f.t);
+    b.setAttribute("aria-pressed", f.k===filter);
+    b.onclick = () => { filter=f.k; renderFilters(); renderMenu(); };
     return b;
   }));
 }
 function renderMenu(){
   const out=[];
   for(const c of MENU){
-    const items = c.items.filter(d => filter==="All" || filter===c.cat || (filter==="Vegetarian" && d.veg));
+    const items = c.items.filter(d => filter==="all" || filter===c.cat.nl || (filter==="veg" && d.veg));
     if(!items.length) continue;
-    out.push(el("div",{className:"cat"},c.cat));
-    if(c.note) out.push(el("p",{className:"catnote"},c.note));
+    out.push(el("div",{className:"cat"},c.cat[lang]));
+    if(c.note) out.push(el("p",{className:"catnote"},c.note[lang]));
     out.push(el("div",{className:"dishes"}, ...items.map(dishCard)));
   }
   $("menu").replaceChildren(...out);
 }
 function dishCard(d){
   const sel = d===dish;
-  const nl = el("span",{className:"nl"}, d.nl); if(d.veg) nl.append(el("span",{className:"tag"},"Vegetarian"));
-  const b = el("button",{type:"button"}, nl, el("span",{className:"en"}, d.en));
+  const nm = el("span",{className:"name",lang:"nl"}, d.name); if(d.veg) nm.append(el("span",{className:"tag",lang},T().veg));
+  const b = el("button",{type:"button"}, nm, el("span",{className:"desc"}, d.d[lang]));
   b.setAttribute("aria-pressed", sel);
   b.onclick = () => { if(dish!==d){ dish=d; picks={}; note=""; } status=null; renderMenu(); renderBar();
     document.querySelector(".dish.sel")?.scrollIntoView({block:"nearest",behavior:"smooth"}); };
@@ -247,16 +443,16 @@ function dishCard(d){
   if(sel){
     const box = el("div",{className:"opts"});
     for(const k of d.opts||[]){
-      const g = GROUPS[k], lab = el("div",{className:"lab"}, g.label); if(!picks[k]) lab.append(el("em",{},"please choose"));
+      const g = GROUPS[k], lab = el("div",{className:"lab"}, g.label[lang]); if(!picks[k]) lab.append(el("em",{},T().choose));
       const chips = el("div",{className:"chips small"}, ...g.options.map(o => {
-        const c = el("button",{className:"chip",type:"button"}, o); c.setAttribute("aria-pressed", picks[k]===o);
-        c.onclick = () => { picks[k]=o; renderMenu(); renderBar(); }; return c; }));
+        const c = el("button",{className:"chip",type:"button"}, o[lang]); c.setAttribute("aria-pressed", picks[k]===o.nl);
+        c.onclick = () => { picks[k]=o.nl; renderMenu(); renderBar(); }; return c; }));
       box.append(el("div",{}, lab, chips));
     }
-    const inp = el("input",{type:"text",maxLength:150,value:note,placeholder:"e.g. allergy, no bacon, gluten-free…"});
-    inp.setAttribute("aria-label","Note for the kitchen (optional)");
+    const inp = el("input",{type:"text",maxLength:150,value:note,placeholder:T().notePh});
+    inp.setAttribute("aria-label",T().noteLab);
     inp.oninput = () => { note = inp.value; };
-    box.append(el("div",{}, el("div",{className:"lab"},"Note for the kitchen (optional)"), inp));
+    box.append(el("div",{}, el("div",{className:"lab"},T().noteLab), inp));
     card.append(box);
   }
   return card;
@@ -265,27 +461,27 @@ function renderBar(){
   const s = $("sum"); s.replaceChildren();
   let ready = false;
   if(status){ s.append(el("span",{className:status.ok?"ok":"bad"}, status.text)); }
-  else if(!who) s.append("Step 1: choose your name.");
-  else if(!dish) s.append(el("b",{},who), " — now pick a dish.");
-  else if(missing().length) s.append(el("b",{},who), " · "+dish.nl, el("small",{},"Still to choose: "+missing().map(k=>GROUPS[k].label.toLowerCase()).join(", ")));
-  else { ready = true; s.append(el("b",{},who), " · "+dish.nl, el("small",{}, optString() || dish.en)); }
+  else if(!who) s.append(T().s1);
+  else if(!dish) s.append(el("b",{},who), T().nowPick);
+  else if(missing().length) s.append(el("b",{},who), " · "+dish.name, el("small",{},T().still+missing().map(k=>GROUPS[k].label[lang].toLowerCase()).join(", ")));
+  else { ready = true; s.append(el("b",{},who), " · "+dish.name, el("small",{}, showOpts(optString()) || dish.d[lang])); }
   $("send").disabled = !ready || busy;
-  $("send").textContent = busy ? "Sending…" : (orders.some(o=>o.name===who) ? "Update my choice" : "Send my choice");
+  $("send").textContent = busy ? T().sending : (orders.some(o=>o.name===who) ? T().update : T().send);
 }
 function renderOrders(){
   const rows = NAMES.map(n => {
     const o = orders.find(o=>o.name===n);
-    return o ? el("tr",{}, el("td",{},n), el("td",{},o.dish), el("td",{},o.options||"—"), el("td",{},o.note||"—"))
-             : el("tr",{}, el("td",{},n), el("td",{className:"none",colSpan:3},"not chosen yet"));
+    return o ? el("tr",{}, el("td",{},n), el("td",{},o.dish), el("td",{},showOpts(o.options)||"—"), el("td",{},o.note||"—"))
+             : el("tr",{}, el("td",{},n), el("td",{className:"none",colSpan:3},T().notYet));
   });
   $("orders").replaceChildren(...rows);
   const n = orders.filter(o=>NAMES.includes(o.name)).length;
-  $("count").textContent = `${n} of ${NAMES.length} participants have chosen.`;
+  $("count").textContent = T().count(n, NAMES.length);
   const t = {}; orders.forEach(o => t[o.dish]=(t[o.dish]||0)+1);
   const li = Object.entries(t).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([d,c]) => el("li",{}, el("span",{},d), el("b",{},"× "+c)));
-  $("tally").replaceChildren(...(li.length?li:[el("li",{}, el("span",{style:"color:var(--muted)"},"No choices yet."))]));
+  $("tally").replaceChildren(...(li.length?li:[el("li",{}, el("span",{style:"color:var(--muted)"},T().none))]));
 }
-function render(){ renderNames(); renderMenu(); renderBar(); renderOrders(); }
+function render(){ renderNames(); renderFilters(); renderMenu(); renderBar(); renderOrders(); }
 
 /* ───────────── DATA ───────────── */
 async function load(){
@@ -305,12 +501,12 @@ $("send").onclick = async () => {
   if(!who||!dish||missing().length||busy) return;
   busy = true; renderBar();
   try{
-    await save({name:who, category:dish.cat, dish:dish.nl, options:optString(), note:note.trim()});
-    status = {ok:true, text:`Thank you, ${who} — your choice is saved: ${dish.nl}.`};
-  }catch(e){ status = {ok:false, text:"Could not save your choice. Please check your connection and try again."}; }
+    await save({name:who, category:dish.cat.nl, dish:dish.name, options:optString(), note:note.trim()});
+    status = {ok:true, text:T().thanks(who, dish.name)};
+  }catch(e){ status = {ok:false, text:T().err}; }
   busy = false; render();
 };
-$("refresh").onclick = async () => { try{ await load(); }catch{} render(); };
+$("refresh").onclick = async () => { try{ await load(); loadFailed=false; }catch{ loadFailed=true; } renderStatic(); render(); };
 $("csv").onclick = () => {
   const q = v => '"'+String(v??"").replace(/"/g,'""')+'"';
   const lines = [["name","category","dish","options","note","timestamp"].join(",")];
@@ -319,8 +515,7 @@ $("csv").onclick = () => {
   document.body.append(a); a.click(); a.remove();
 };
 
-renderFilters(); render();
-if(!ENDPOINT){ $("banner").hidden=false; $("banner").textContent="Preview mode: this page is not yet connected to the shared list, so choices are stored only in this browser."; }
-load().then(render).catch(() => { $("banner").hidden=false; $("banner").textContent="The shared list could not be loaded. You can still try to send your choice; press Refresh to retry."; });
+renderStatic(); render();
+load().then(()=>{ loadFailed=false; }).catch(()=>{ loadFailed=true; }).finally(()=>{ renderStatic(); render(); });
 </script>
 </body></html>
