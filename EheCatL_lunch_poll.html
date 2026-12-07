@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EheCatL · Lunch choice</title>
+<style>
+:root{color-scheme:dark;font-family:"Helvetica Neue","Segoe UI Variable","Segoe UI",Arial,sans-serif;font-weight:300;
+  --bg:#101719;--panel:#182225;--panel2:#202f32;--line:#2e4043;--line2:#435b5e;--text:#dce5e5;--strong:#f0f5f4;
+  --muted:#a8babc;--accent:#86bdf0;--accent-ink:#10243b;--accent-soft:#202f44;--ok:#8fd6a8;--warn:#e6c26a;--bad:#f09a8f;
+  color:var(--text);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);padding-bottom:110px}
+main{max-width:1080px;margin:48px auto;padding:0 24px}
+header{border-top:6px solid #79b9f2;background:var(--panel);padding:36px 40px;border-radius:5px 5px 0 0}
+.eyebrow{color:#91c7fa;font-size:12px;letter-spacing:.16em;font-weight:500;text-transform:uppercase}
+h1{font-size:clamp(27px,4vw,40px);font-weight:300;letter-spacing:-.035em;margin:14px 0;color:var(--strong)}
+header p{color:var(--muted);line-height:1.6;margin:0}
+header p+p{margin-top:10px;color:var(--text)}
+a{color:#91c4f5}
+section{background:var(--panel);padding:30px 40px;border-top:1px solid #35474a}
+h2{font-size:22px;font-weight:300;letter-spacing:-.02em;margin:0 0 6px;color:var(--strong)}
+h2 .step{display:inline-block;font-size:12px;font-weight:500;letter-spacing:.12em;color:#91c7fa;margin-right:10px;vertical-align:middle}
+.hint{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #a1d0ff;outline-offset:2px}
+.banner{background:#3a3220;color:#f1dfae;padding:12px 40px;font-size:13px;line-height:1.5}
+.banner[hidden]{display:none}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:#182528;border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:400;color:#e0ece9;white-space:nowrap}
+.chip:hover{filter:brightness(1.15)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.chip .tick{color:var(--ok);margin-left:6px;font-size:13px}
+.chip[aria-pressed=true] .tick{color:var(--accent-ink)}
+.chips.small .chip{padding:7px 13px;font-size:13px}
+
+/* dishes */
+.filters{position:sticky;top:0;z-index:5;background:var(--panel);padding:12px 0;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.cat{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:var(--muted);margin:26px 0 4px}
+.catnote{font-size:12px;color:var(--muted);margin:0 0 10px}
+.dishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dish{border:1px solid var(--line);border-radius:8px;background:#162023}
+.dish>button{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 16px;border-radius:8px}
+.dish>button:hover{background:#1d2a2e}
+.dish .nl{display:block;font-size:15px;font-weight:400;color:#e4ecf8;line-height:1.35}
+.dish .en{display:block;font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
+.tag{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:middle;background:#1f3a2a;color:var(--ok)}
+.dish.sel{border-color:var(--accent);background:var(--accent-soft);grid-column:1/-1}
+.dish.sel>button:hover{background:none}
+.dish.sel .nl::before{content:"✓ ";color:var(--accent)}
+.opts{padding:2px 16px 16px;display:grid;gap:14px}
+.opts .lab{font-size:12px;font-weight:500;color:#d2deed;margin-bottom:8px}
+.opts .lab em{font-style:normal;color:var(--warn);font-weight:400;margin-left:6px}
+.opts input{width:100%;background:#182528;border:1px solid var(--line2);border-radius:6px;padding:10px 12px;font-size:14px}
+
+/* orders */
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:12px;border-bottom:2px solid #405255}
+td{padding:12px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5;vertical-align:top}
+td:first-child{font-weight:400;color:#dce7f5;white-space:nowrap}
+td.none{color:var(--muted)}
+.rowhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.btn{background:#182528;border:1px solid var(--line2);border-radius:6px;padding:10px 14px;font-size:14px;font-weight:400}
+.btn:hover{filter:brightness(1.15)}
+.tally{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px;font-size:14px}
+.tally li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tally b{font-weight:500;color:var(--accent);font-variant-numeric:tabular-nums}
+h3{font-size:16px;font-weight:400;color:#dce8f8;margin:28px 0 0}
+
+/* sticky send bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0c1214f2;border-top:1px solid var(--line2);backdrop-filter:blur(6px);z-index:10}
+.bar .in{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px}
+.bar .sum{flex:1;min-width:0;font-size:14px;line-height:1.4}
+.bar .sum b{font-weight:500;color:var(--strong)}
+.bar .sum small{display:block;font-size:12px;color:var(--muted)}
+.bar .sum .ok{color:var(--ok)}.bar .sum .bad{color:var(--bad)}
+.send{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink);border-radius:8px;padding:13px 22px;font-size:15px;font-weight:500;white-space:nowrap}
+.send:disabled{background:#26363a;border-color:#26363a;color:#7e9194;cursor:not-allowed}
+footer{padding:18px 0;color:var(--muted);font-size:12px;line-height:1.6}
+
+@media(max-width:650px){
+  main{margin:16px auto;padding:0 12px}
+  header,section{padding:24px}.banner{padding:12px 24px}
+  .dishes,.tally{grid-template-columns:1fr}
+  .filters{overflow-x:auto}.filters .chips{flex-wrap:nowrap}
+  .bar .in{padding:12px}.send{padding:13px 16px}
+}
+</style></head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">EheCatL / Lunch choice</div>
+  <h1>What would you like for lunch?</h1>
+  <p>First Steering Committee meeting · Friday 11 December 2026 · Lunch 12:30–14:00<br>Brasserie Van de Weyer, Martelarenplein 11, 3000 Leuven</p>
+  <p>Please pick your dish now. We send the list to the restaurant in advance so the food is ready when we arrive. · <a href="EheCatL_agenda_2026-12-11_1000.html">Back to the agenda</a></p>
+</header>
+<div class="banner" id="banner" hidden></div>
+
+<section>
+  <h2><span class="step">STEP 1</span>Who are you?</h2>
+  <p class="hint">A green tick means a choice is already saved for that name. You can pick again to change it.</p>
+  <div class="chips" id="names"></div>
+</section>
+
+<section>
+  <h2><span class="step">STEP 2</span>Pick your dish</h2>
+  <p class="hint">Click a dish, answer the few questions that appear, then press <b>Send my choice</b> at the bottom.</p>
+  <div class="filters"><div class="chips small" id="filters"></div></div>
+  <div id="menu"></div>
+</section>
+
+<section>
+  <div class="rowhead">
+    <div><h2>Choices so far</h2><p class="hint" id="count" style="margin:0"></p></div>
+    <div style="display:flex;gap:10px"><button class="btn" id="refresh">Refresh</button><button class="btn" id="csv">Download CSV</button></div>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>Dish</th><th>Options</th><th>Note</th></tr></thead><tbody id="orders"></tbody></table></div>
+  <h3>Totals for the kitchen</h3>
+  <ul class="tally" id="tally"></ul>
+</section>
+<footer>Dish names are as printed on the restaurant menu; the English descriptions are a courtesy translation. Starters, desserts and drinks are ordered at the table.</footer>
+</main>
+
+<div class="bar"><div class="in">
+  <div class="sum" id="sum" aria-live="polite"></div>
+  <button class="send" id="send" disabled>Send my choice</button>
+</div></div>
+
+<script>
+/* ───────────── SETTINGS ───────────── */
+// Paste the Google Apps Script "Web app URL" between the quotes (see apps_script_Code.gs).
+// While it is empty the page runs in preview mode: choices stay in this browser only.
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbyFJPrefRRsRKTyhuth15Y8qpEG5_U-mp1Z5iQU-SNWHlrPw9Pr4OQ5lgNQqgH0XDP5Bg/exec";
+
+const NAMES = ["Abdelaziz","Dirk","Hana","Jean-Christophe","Jean-Philippe","Jonathan","Joost","Nicolas","Ramzi","Sacha","Simone","Wim","Zina"];
+
+const GROUPS = {
+  side:   {label:"Side dish", options:["Fries","Croquettes","Jacket potato","Mashed potato","Rice","Pasta"]},
+  sauce:  {label:"Sauce", options:["Béarnaise","Green pepper cream","Mushroom cream","Provençale","Roquefort","Stroganoff","Curry","Mustard","Maison (house)","No sauce"]},
+  cook:   {label:"Cooking", options:["Rare (saignant)","Medium (à point)","Well done (bien cuit)"]},
+  salmon: {label:"Sauce", options:["Tartare","Béarnaise"]},
+  cod:    {label:"Sauce", options:["Dijonnaise","Hollandaise"]},
+  garn:   {label:"Garnish", options:["Warm vegetables","Mixed salad"]},
+  base:   {label:"Base", options:["Linguine","Rice"]}
+};
+
+const MENU = [
+ {cat:"Salads", note:"Served with bread.", items:[
+  {nl:"Salade vegetarisch", veg:1, en:"Olives, artichoke, sun-dried tomato, grilled aubergine, courgette, baked apple"},
+  {nl:"Salade geitenkaas", en:"Nut salad with grilled goat cheese and fried smoked bacon"},
+  {nl:"Caesar salade kip", en:"Crispy chicken, grilled bacon, pine nuts, honey-mustard dressing"},
+  {nl:"Salade gerookte zalm", en:"Smoked salmon, bacon bits, pine nuts, parmesan shavings, tartare sauce"},
+  {nl:"Salade scampi's en gerookte zalm", en:"Fried scampi and smoked salmon with apple and truffle dressing"},
+  {nl:"Salade Van de Weyer", en:"Fried bacon, scampi, avocado, raspberry dressing"}]},
+ {cat:"Meat", note:"Served with a side dish of your choice.", items:[
+  {nl:"Huisbereide koninginnenhapje", en:"Vol-au-vent: creamy chicken ragout in puff pastry, mixed salad", opts:["side"]},
+  {nl:"Huisbereide stoofvlees", en:"Flemish beef stew, mixed salad", opts:["side"]},
+  {nl:"Kipbrochette met ananas", en:"Chicken skewer with grilled pineapple", opts:["side","sauce"]},
+  {nl:"Ierse steak kleinehoofd 280 g", en:"Grilled Irish steak with seasonal garnish", opts:["cook","side","sauce"]},
+  {nl:"Mixed grill", en:"Selection of five grilled meats, salad garnish", opts:["side","sauce"]},
+  {nl:"Lamskoteletjes 350 g", en:"Lamb chops, salad garnish", opts:["cook","side","sauce"]},
+  {nl:"Gegrilde spare-ribs", en:"Grilled spare ribs with fresh herbs", opts:["side"]},
+  {nl:"Gemarineerde spare-ribs", en:"Marinated spare ribs with homemade barbecue sauce", opts:["side"]},
+  {nl:"Steak tartare", en:"Raw minced beef, prepared the chef's way", opts:["side"]},
+  {nl:"Classic burger", en:"Melted Gouda, bacon, house sauce, salad", opts:["side"]},
+  {nl:"Chicken tikka masala", en:"With rice and Indian spices"}]},
+ {cat:"Fish", note:"Served with a side dish of your choice.", items:[
+  {nl:"Tongrolletjes op Oostendse wijze", en:"Sole rolls in white wine sauce with grey shrimp", opts:["side"]},
+  {nl:"Gebakken zalmfilet", en:"Pan-fried salmon fillet", opts:["salmon","garn","side"]},
+  {nl:"Kabeljauwhaasje", en:"Cod loin", opts:["cod","garn","side"]},
+  {nl:"Brochette van scampi (8 stuks)", en:"Scampi skewer, tartare sauce, mixed salad", opts:["side"]},
+  {nl:"Gegrilde gamba's (5 stuks)", en:"Grilled king prawns, tartare sauce, mixed salad", opts:["side"]},
+  {nl:"Visschotel op de grill", en:"Five kinds of grilled fish, tartare sauce", opts:["side"]},
+  {nl:"Gratin van vis", en:"Salmon, scampi, sole and white fish gratin in white wine sauce with herbs", opts:["side"]}]},
+ {cat:"Pasta", items:[
+  {nl:"Spaghetti bolognaise", en:"Homemade bolognese sauce, grated cheese"},
+  {nl:"Spaghetti carbonara", en:"Bacon, fresh herbs, cream and egg"},
+  {nl:"Tagliatelle gerookte zalm", en:"Smoked salmon in white wine cream sauce with herbs"},
+  {nl:"Tagliatelle scampi", en:"Scampi in white wine and tomato cream sauce with herbs"},
+  {nl:"Huisgemaakte gegratineerde lasagna", en:"Homemade lasagne gratinated with mozzarella"},
+  {nl:"Scampi curry", en:"Scampi in curry sauce with rice"},
+  {nl:"Huisgemaakte spaghetti pesto", veg:1, en:"Fresh pesto, parmesan shavings, pine nuts"},
+  {nl:"Spaghetti groenten", veg:1, en:"Tomato sauce, grilled aubergine, courgette, pepper, parmesan shavings"}]},
+ {cat:"Wok", items:[
+  {nl:"Wok kipblokjes", en:"Chicken with linguine and fresh vegetables"},
+  {nl:"Wok scampi's", en:"Scampi with basmati rice and fresh vegetables"},
+  {nl:"Rundswok", en:"Beef with linguine and fresh vegetables"},
+  {nl:"Wok vegetarisch", veg:1, en:"Linguine with seasonal vegetables"},
+  {nl:"Wok “Van de Weyer”", en:"Chicken, scampi, beef, bacon and seasonal vegetables", opts:["base"]}]}
+];
+
+/* ───────────── STATE ───────────── */
+const $ = id => document.getElementById(id);
+const el = (tag, props={}, ...kids) => { const e=Object.assign(document.createElement(tag),props); e.append(...kids); return e; };
+const LS = "ehecatl-lunch-preview";
+let who = null, dish = null, picks = {}, note = "", filter = "All", orders = [], busy = false, status = null;
+
+const allDishes = MENU.flatMap(c => c.items.map(d => Object.assign(d,{cat:c.cat})));
+const optString = () => (dish?.opts||[]).map(k => `${GROUPS[k].label}: ${picks[k]}`).join("; ");
+const missing = () => (dish?.opts||[]).filter(k => !picks[k]);
+
+/* ───────────── RENDER ───────────── */
+function renderNames(){
+  const done = new Set(orders.map(o=>o.name));
+  $("names").replaceChildren(...NAMES.map(n => {
+    const b = el("button",{className:"chip",type:"button"}, n);
+    b.setAttribute("aria-pressed", n===who);
+    if(done.has(n)) b.append(el("span",{className:"tick",title:"Choice saved"},"✓"));
+    b.onclick = () => { who = n; status=null; prefill(); render(); };
+    return b;
+  }));
+}
+function prefill(){
+  const o = orders.find(o=>o.name===who); if(!o) return;
+  const d = allDishes.find(d=>d.nl===o.dish); if(!d) return;
+  dish = d; picks = {}; note = o.note||"";
+  (o.options||"").split("; ").forEach(p => { const [l,v]=p.split(": "); const k=(d.opts||[]).find(k=>GROUPS[k].label===l && !picks[k]); if(k&&GROUPS[k].options.includes(v)) picks[k]=v; });
+}
+function renderFilters(){
+  $("filters").replaceChildren(...["All",...MENU.map(c=>c.cat),"Vegetarian"].map(f => {
+    const b = el("button",{className:"chip",type:"button"}, f);
+    b.setAttribute("aria-pressed", f===filter);
+    b.onclick = () => { filter=f; renderFilters(); renderMenu(); };
+    return b;
+  }));
+}
+function renderMenu(){
+  const out=[];
+  for(const c of MENU){
+    const items = c.items.filter(d => filter==="All" || filter===c.cat || (filter==="Vegetarian" && d.veg));
+    if(!items.length) continue;
+    out.push(el("div",{className:"cat"},c.cat));
+    if(c.note) out.push(el("p",{className:"catnote"},c.note));
+    out.push(el("div",{className:"dishes"}, ...items.map(dishCard)));
+  }
+  $("menu").replaceChildren(...out);
+}
+function dishCard(d){
+  const sel = d===dish;
+  const nl = el("span",{className:"nl"}, d.nl); if(d.veg) nl.append(el("span",{className:"tag"},"Vegetarian"));
+  const b = el("button",{type:"button"}, nl, el("span",{className:"en"}, d.en));
+  b.setAttribute("aria-pressed", sel);
+  b.onclick = () => { if(dish!==d){ dish=d; picks={}; note=""; } status=null; renderMenu(); renderBar();
+    document.querySelector(".dish.sel")?.scrollIntoView({block:"nearest",behavior:"smooth"}); };
+  const card = el("div",{className:"dish"+(sel?" sel":"")}, b);
+  if(sel){
+    const box = el("div",{className:"opts"});
+    for(const k of d.opts||[]){
+      const g = GROUPS[k], lab = el("div",{className:"lab"}, g.label); if(!picks[k]) lab.append(el("em",{},"please choose"));
+      const chips = el("div",{className:"chips small"}, ...g.options.map(o => {
+        const c = el("button",{className:"chip",type:"button"}, o); c.setAttribute("aria-pressed", picks[k]===o);
+        c.onclick = () => { picks[k]=o; renderMenu(); renderBar(); }; return c; }));
+      box.append(el("div",{}, lab, chips));
+    }
+    const inp = el("input",{type:"text",maxLength:150,value:note,placeholder:"e.g. allergy, no bacon, gluten-free…"});
+    inp.setAttribute("aria-label","Note for the kitchen (optional)");
+    inp.oninput = () => { note = inp.value; };
+    box.append(el("div",{}, el("div",{className:"lab"},"Note for the kitchen (optional)"), inp));
+    card.append(box);
+  }
+  return card;
+}
+function renderBar(){
+  const s = $("sum"); s.replaceChildren();
+  let ready = false;
+  if(status){ s.append(el("span",{className:status.ok?"ok":"bad"}, status.text)); }
+  else if(!who) s.append("Step 1: choose your name.");
+  else if(!dish) s.append(el("b",{},who), " — now pick a dish.");
+  else if(missing().length) s.append(el("b",{},who), " · "+dish.nl, el("small",{},"Still to choose: "+missing().map(k=>GROUPS[k].label.toLowerCase()).join(", ")));
+  else { ready = true; s.append(el("b",{},who), " · "+dish.nl, el("small",{}, optString() || dish.en)); }
+  $("send").disabled = !ready || busy;
+  $("send").textContent = busy ? "Sending…" : (orders.some(o=>o.name===who) ? "Update my choice" : "Send my choice");
+}
+function renderOrders(){
+  const rows = NAMES.map(n => {
+    const o = orders.find(o=>o.name===n);
+    return o ? el("tr",{}, el("td",{},n), el("td",{},o.dish), el("td",{},o.options||"—"), el("td",{},o.note||"—"))
+             : el("tr",{}, el("td",{},n), el("td",{className:"none",colSpan:3},"not chosen yet"));
+  });
+  $("orders").replaceChildren(...rows);
+  const n = orders.filter(o=>NAMES.includes(o.name)).length;
+  $("count").textContent = `${n} of ${NAMES.length} participants have chosen.`;
+  const t = {}; orders.forEach(o => t[o.dish]=(t[o.dish]||0)+1);
+  const li = Object.entries(t).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([d,c]) => el("li",{}, el("span",{},d), el("b",{},"× "+c)));
+  $("tally").replaceChildren(...(li.length?li:[el("li",{}, el("span",{style:"color:var(--muted)"},"No choices yet."))]));
+}
+function render(){ renderNames(); renderMenu(); renderBar(); renderOrders(); }
+
+/* ───────────── DATA ───────────── */
+async function load(){
+  if(!ENDPOINT){ try{ orders = JSON.parse(localStorage.getItem(LS)||"[]"); }catch{ orders=[]; } return; }
+  const r = await fetch(ENDPOINT); const j = await r.json(); if(!j.ok) throw new Error(j.error||"load failed"); orders = j.orders;
+}
+async function save(o){
+  if(!ENDPOINT){
+    orders = orders.filter(x=>x.name!==o.name).concat({...o, timestamp:new Date().toISOString()});
+    try{ localStorage.setItem(LS, JSON.stringify(orders)); }catch{} return;
+  }
+  // text/plain keeps this a "simple" request, which Apps Script web apps accept cross-origin
+  const r = await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});
+  const j = await r.json(); if(!j.ok) throw new Error(j.error||"save failed"); orders = j.orders;
+}
+$("send").onclick = async () => {
+  if(!who||!dish||missing().length||busy) return;
+  busy = true; renderBar();
+  try{
+    await save({name:who, category:dish.cat, dish:dish.nl, options:optString(), note:note.trim()});
+    status = {ok:true, text:`Thank you, ${who} — your choice is saved: ${dish.nl}.`};
+  }catch(e){ status = {ok:false, text:"Could not save your choice. Please check your connection and try again."}; }
+  busy = false; render();
+};
+$("refresh").onclick = async () => { try{ await load(); }catch{} render(); };
+$("csv").onclick = () => {
+  const q = v => '"'+String(v??"").replace(/"/g,'""')+'"';
+  const lines = [["name","category","dish","options","note","timestamp"].join(",")];
+  NAMES.forEach(n => { const o = orders.find(o=>o.name===n)||{}; lines.push([n,o.category,o.dish,o.options,o.note,o.timestamp].map(q).join(",")); });
+  const a = el("a",{download:"EheCatL_lunch_choices.csv",href:URL.createObjectURL(new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}))});
+  document.body.append(a); a.click(); a.remove();
+};
+
+renderFilters(); render();
+if(!ENDPOINT){ $("banner").hidden=false; $("banner").textContent="Preview mode: this page is not yet connected to the shared list, so choices are stored only in this browser."; }
+load().then(render).catch(() => { $("banner").hidden=false; $("banner").textContent="The shared list could not be loaded. You can still try to send your choice; press Refresh to retry."; });
+</script>
+</body></html>
